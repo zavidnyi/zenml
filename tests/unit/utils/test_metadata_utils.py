@@ -85,7 +85,7 @@ def test_bulk_log_metadata_explicit(monkeypatch):
             step_runs=[
                 StepRunIdentifier(
                     name="step",
-                    pipeline=PipelineRunIdentifier(id=uuid4()),
+                    run=PipelineRunIdentifier(id=uuid4()),
                 )
             ],
             pipeline_runs=[

@@ -417,7 +417,7 @@ def bulk_log_metadata(
         ]
     ):
         raise ValueError(
-            "You must select at least one pipeline/step/artifact/model to log metadata to."
+            "You must select at least one entity to log metadata to."
         )
 
     if infer_models and model_versions:
@@ -442,23 +442,21 @@ def bulk_log_metadata(
 
     # resolve pipeline runs and add metadata resources
 
-    for pipeline in pipeline_runs or []:
-        if not pipeline.id:
-            pipeline.id = client.get_pipeline_run(
-                name_id_or_prefix=pipeline.value
-            ).id
+    for run in pipeline_runs or []:
+        if not run.id:
+            run.id = client.get_pipeline_run(name_id_or_prefix=run.value).id
         resources.add(
             RunMetadataResource(
-                id=pipeline.id, type=MetadataResourceTypes.PIPELINE_RUN
+                id=run.id, type=MetadataResourceTypes.PIPELINE_RUN
             )
         )
 
     # resolve step runs and add metadata resources
 
     for step in step_runs or []:
-        if not step.id and (step.name and step.pipeline):
+        if not step.id and (step.name and step.run):
             step.id = (
-                client.get_pipeline_run(name_id_or_prefix=step.pipeline.value)
+                client.get_pipeline_run(name_id_or_prefix=step.run.value)
                 .steps[step.name]
                 .id
             )

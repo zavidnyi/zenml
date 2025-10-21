@@ -67,30 +67,29 @@ def test_pipeline_run_identifier_validators():
 
 
 def test_step_run_identifier_validators():
-    s_id_only = StepRunIdentifier(id=uuid4(), name="", pipeline=None)
-    assert (
-        s_id_only.id is not None
-        and s_id_only.name == ""
-        and s_id_only.pipeline is None
-    )
+    id_ = uuid4()
+
+    s_id_only = StepRunIdentifier(id=id_)
+
+    assert s_id_only.id == id_
 
     run_ident = PipelineRunIdentifier(id=None, name="nightly", prefix=None)
 
     s_name_with_pipeline = StepRunIdentifier(
-        id=None, name="load_data", pipeline=run_ident
+        id=None, name="load_data", run=run_ident
     )
     assert s_name_with_pipeline.id is None
     assert s_name_with_pipeline.name == "load_data"
-    assert isinstance(s_name_with_pipeline.pipeline, PipelineRunIdentifier)
+    assert isinstance(s_name_with_pipeline.run, PipelineRunIdentifier)
 
     with pytest.raises(ValidationError):
-        StepRunIdentifier(id=uuid4(), name="transform", pipeline=run_ident)
+        StepRunIdentifier(id=uuid4(), name="transform", run=run_ident)
 
     with pytest.raises(ValidationError):
-        StepRunIdentifier(id=None, name="", pipeline=None)
+        StepRunIdentifier(id=None, name="")
 
     with pytest.raises(ValidationError):
-        StepRunIdentifier(id=None, name="train_model", pipeline=None)
+        StepRunIdentifier(id=None, name="train_model")
 
     with pytest.raises(ValidationError):
-        StepRunIdentifier(id=None, name="", pipeline=run_ident)
+        StepRunIdentifier(id=None, run=run_ident)
