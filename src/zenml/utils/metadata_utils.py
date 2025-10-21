@@ -21,10 +21,11 @@ from zenml.enums import MetadataResourceTypes, ModelStages
 from zenml.logger import get_logger
 from zenml.metadata.metadata_types import MetadataType
 from zenml.models import (
+    ArtifactVersionIdentifier,
+    ModelVersionIdentifier,
     PipelineRunIdentifier,
     RunMetadataResource,
     StepRunIdentifier,
-    VersionedIdentifier,
 )
 from zenml.steps.step_context import get_step_context
 
@@ -377,8 +378,8 @@ def bulk_log_metadata(
     metadata: Dict[str, MetadataType],
     pipeline_runs: list[PipelineRunIdentifier] | None = None,
     step_runs: list[StepRunIdentifier] | None = None,
-    artifact_versions: list[VersionedIdentifier] | None = None,
-    model_versions: list[VersionedIdentifier] | None = None,
+    artifact_versions: list[ArtifactVersionIdentifier] | None = None,
+    model_versions: list[ModelVersionIdentifier] | None = None,
     infer_models: bool = False,
     infer_artifacts: bool = False,
 ) -> None:
@@ -471,7 +472,9 @@ def bulk_log_metadata(
     # resolve artifacts and add metadata resources
 
     for artifact_version in artifact_versions or []:
-        if not artifact_version.id and (artifact_version.name and artifact_version.version):
+        if not artifact_version.id and (
+            artifact_version.name and artifact_version.version
+        ):
             artifact_version.id = client.get_artifact_version(
                 name_id_or_prefix=artifact_version.name,
                 version=artifact_version.version,

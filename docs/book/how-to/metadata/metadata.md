@@ -201,7 +201,10 @@ The log_metadata function does not support logging the same metadata for multipl
 
 ~~~python
 from zenml.models import (
-    PipelineRunIdentifier, StepRunIdentifier, VersionedIdentifier,
+    ArtifactVersionIdentifier,
+    ModelVersionIdentifier,
+    PipelineRunIdentifier,
+    StepRunIdentifier,
 )
 from zenml import bulk_log_metadata
 
@@ -216,12 +219,12 @@ bulk_log_metadata(
         StepRunIdentifier(name="<step_name>", pipeline=PipelineRunIdentifier(id="<run_id>"))
     ],
     artifact_versions=[
-        VersionedIdentifier(id="<artifact_version_id>"),
-        VersionedIdentifier(name="artifact_name", version="artifact_version")
+        ArtifactVersionIdentifier(id="<artifact_version_id>"),
+        ArtifactVersionIdentifier(name="artifact_name", version="artifact_version")
     ],
     model_versions=[
-        VersionedIdentifier(id="<model_version_id>"),
-        VersionedIdentifier(name="model_name", version="model_version")
+        ModelVersionIdentifier(id="<model_version_id>"),
+        ModelVersionIdentifier(name="model_name", version="model_version")
     ]
 )
 
@@ -230,9 +233,9 @@ bulk_log_metadata(
 Note that the bulk_log_metadata function has a slightly different signature compared to log_metadata.
 You can use the Identifier class objects to specify any parameter combination that uniquely identifies an object:
 
-* VersionedIdentifier
+* VersionedIdentifiers
+  * ArtifactVersionIdentifier & ModelVersionIdentifier
   * Specify either an id or a combination of name and version.
-  * Used for artifact and model versions.
 * PipelineRunIdentifier
   * Specify an id, name, or prefix.
 * StepRunIdentifier

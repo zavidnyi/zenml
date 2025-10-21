@@ -4,30 +4,34 @@ import pytest
 from pydantic import ValidationError
 
 from zenml.models import (
+    ArtifactVersionIdentifier,
+    ModelVersionIdentifier,
     PipelineRunIdentifier,
     StepRunIdentifier,
-    VersionedIdentifier,
 )
 
 
 def test_versioned_identifier_validators():
-    v_id = VersionedIdentifier(id=uuid4())
-    assert v_id.id is not None and v_id.name is None and v_id.version is None
+    for cls in [ArtifactVersionIdentifier, ModelVersionIdentifier]:
+        v_id = cls(id=uuid4())
+        assert (
+            v_id.id is not None and v_id.name is None and v_id.version is None
+        )
 
-    v_nv = VersionedIdentifier(id=None, name="artifact", version="1.2.3")
-    assert v_nv.name == "artifact" and v_nv.version == "1.2.3"
+        v_nv = cls(id=None, name="artifact", version="1.2.3")
+        assert v_nv.name == "artifact" and v_nv.version == "1.2.3"
 
-    with pytest.raises(ValidationError):
-        VersionedIdentifier(id=uuid4(), name="artifact", version="1.0")
+        with pytest.raises(ValidationError):
+            cls(id=uuid4(), name="artifact", version="1.0")
 
-    with pytest.raises(ValidationError):
-        VersionedIdentifier(id=None, name=None, version=None)
+        with pytest.raises(ValidationError):
+            cls(id=None, name=None, version=None)
 
-    with pytest.raises(ValidationError):
-        VersionedIdentifier(name="artifact")
+        with pytest.raises(ValidationError):
+            cls(name="artifact")
 
-    with pytest.raises(ValidationError):
-        VersionedIdentifier(version="1.0.0")
+        with pytest.raises(ValidationError):
+            cls(version="1.0.0")
 
 
 def test_pipeline_run_identifier_validators():
